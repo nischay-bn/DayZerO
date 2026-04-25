@@ -1,0 +1,170 @@
+    submitLogin: async function (event, role) {
+        event.preventDefault();
+        
+        if (role === 'student') {
+            const name = document.getElementById('login-name').value;
+            const usn = document.getElementById('login-usn').value;
+            const dept = document.getElementById('login-dept').value;
+            const password = document.getElementById('login-password').value;
+
+            // Strict Validation Rules
+            if (!/^[A-Za-z ]+$/.test(name)) {
+                alert("Name must be strictly alphabets only.");
+                return;
+            }
+            if (!/^[A-Za-z0-9]+$/.test(usn)) {
+                alert("USN must be alphanumeric.");
+                return;
+            }
+            if (!dept) {
+                alert("Please select a department.");
+                return;
+            }
+            
+            const pwdRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#\$%\^&\*]).{8,}$/;
+            if (!pwdRegex.test(password)) {
+                alert("Password must be at least 8 characters long and contain uppercase, lowercase, numbers, and special symbols.");
+                return;
+            }
+
+            const commonWords = ['password', 'admin', 'qwerty', '12345678'];
+            if (commonWords.some(w => password.toLowerCase().includes(w))) {
+                alert("Password contains common words like 'password' or 'admin'. Please use a stronger password.");
+                return;
+            }
+
+            try {
+                // Try logging in first
+                let response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ role: 'student', usn, password })
+                });
+
+                if (response.status === 401) {
+                    const cloneData = await response.clone().json();
+                    if (cloneData.error === 'Invalid USN or Password.') {
+                         // Try registering instead
+                         response = await fetch('/api/auth/register', {
+                             method: 'POST',
+                             headers: { 'Content-Type': 'application/json' },
+                             body: JSON.stringify({ name, usn, department: dept, password })
+                         });
+                         
+                         if (response.ok) {
+                             alert("Registration successful! Logging in...");
+                             // Login again to get user data
+                             response = await fetch('/api/auth/login', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ role: 'student', usn, password })
+                            });
+                         } else {
+                             const errData = await response.json();
+                             alert("Error: " + errData.error);
+                             return;
+                         }
+                    } else {
+                        const errData = await response.json();
+                        alert("Error: " + errData.error);
+                        return;
+                    }
+                } else if (!response.ok) {
+                     const errData = await response.json();
+                     alert("Error: " + errData.error);
+                     return;
+                }
+
+                const data = await response.json();
+                this.currentRole = role;
+                this.currentUser = data.user;
+                
+                // Fetch student metrics
+                const metricsRes = await fetch(`/api/dashboard/student/${this.currentUser.id}`);
+                if (metricsRes.ok) {
+                    const metricsData = await metricsRes.json();
+                    this.studentMetrics = {
+                        coursesCompleted: metricsData.student.courses_completed,
+                        timeTaken: metricsData.student.time_taken_hrs + ' hrs',
+                        accuracy: metricsData.student.accuracy_percentage + '%',
+                        learningSpeed: 'Normal'
+                    };
+                }
+
+            } catch (err) {
+                console.error(err);
+                alert("Error connecting to backend: " + err.message);
+                return;
+            }
+        } else {
+            const dept = document.getElementById('login-dept').value;
+            const code = document.getElementById('login-code').value;
+
+            if (!dept) {
+                alert("Please select a department.");
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ role: 'admin', department: dept, code })
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    alert("Error: " + errData.error);
+                    return;
+                }
+
+                const data = await response.json();
+                this.currentRole = role;
+                this.currentUser = {
+                    code: code,
+                    department: dept
+                };
+
+                // Fetch all students for this department
+                const adminRes = await fetch(`/api/dashboard/admin/${encodeURIComponent(dept)}`);
+                if (adminRes.ok) {
+                    const adminData = await adminRes.json();
+                    // update local mock data with real data
+                    this.studentsData = adminData.students.filter(s => s.department === dept).map(s => ({
+                        id: s.id.toString(),
+                        name: s.name,
+                        usn: s.usn,
+                        department: s.department,
+                        tasksCompleted: s.tasks_completed,
+                        tasksFailed: s.tasks_failed,
+                        timeTakenHrs: s.time_taken_hrs,
+                        bountiesCompleted: s.bounties_completed,
+                        courses: ['Placeholder Course'],
+                        domains: { 'General': 1 }
+                    }));
+                }
+
+            } catch (err) {
+                console.error(err);
+                alert("Error connecting to backend: " + err.message);
+                return;
+            }
+        }
+
+        // Update UI
+        document.getElementById('current-role-badge').innerText = this.currentRole.charAt(0).toUpperCase() + this.currentRole.slice(1);
+        document.getElementById('profile-role').innerText = this.currentRole === 'student' ? 'Student Account' : 'Administrator';
+
+        // Change Avatar color based on role
+        const displayName = role === 'student' ? this.currentUser.name : 'Admin ' + this.currentUser.department;
+        const avatarUrl = this.currentRole === 'student'
+            ? `https://ui-avatars.com/api/?name=${encodeURIComponent(this.currentUser.name)}&background=27272a&color=fff`
+            : `https://ui-avatars.com/api/?name=${encodeURIComponent(this.currentUser.department)}&background=3f3f46&color=fff`;
+
+        document.getElementById('profile-img').src = avatarUrl;
+        document.getElementById('profile-name').innerText = displayName;
+
+        this.loginFormState = null; // reset
+        this.navigate('home');
+    },
+

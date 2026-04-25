@@ -1,0 +1,94 @@
+        login: function () {
+            let formContent = '';
+
+            if (app.loginFormState === 'student') {
+                formContent = `
+                    <p class="text-muted" style="margin-bottom: 2rem;">Student Registration / Login</p>
+                    <form onsubmit="app.submitLogin(event, 'student')" style="width: 100%;">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="login-name" class="form-input" required placeholder="John Doe" pattern="[A-Za-z ]+" title="Name must contain only alphabets" oninput="this.value = this.value.replace(/[^A-Za-z ]/g, '')">
+                        </div>
+                        <div class="form-group">
+                            <label>USN (University Seat Number)</label>
+                            <input type="text" id="login-usn" class="form-input" required placeholder="1XX21CS001" pattern="[A-Za-z0-9]+" title="USN must be alphanumeric" oninput="this.value = this.value.replace(/[^A-Za-z0-9]/g, '')">
+                        </div>
+                        <div class="form-group">
+                            <label>Department</label>
+                            <select id="login-dept" class="form-input" required style="width: 100%; cursor: pointer;">
+                                <option value="" disabled selected>Select Department</option>
+                                <option value="Computer science" style="background: #18181b;">Computer science</option>
+                                <option value="Information Science" style="background: #18181b;">Information Science</option>
+                                <option value="Mechanical" style="background: #18181b;">Mechanical</option>
+                                <option value="Civil" style="background: #18181b;">Civil</option>
+                                <option value="Electronics" style="background: #18181b;">Electronics</option>
+                                <option value="Cybersecurity" style="background: #18181b;">Cybersecurity</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="login-password" class="form-input" required placeholder="Enter secure password">
+                            <div class="password-rules" style="font-size: 0.75rem; color: var(--text-muted); text-align: left; margin-top: 0.75rem; background: rgba(0,0,0,0.2); padding: 0.75rem; border-radius: 0.25rem;">
+                                <strong style="color: var(--text);">Password Rules:</strong>
+                                <ul style="margin: 0.25rem 0 0 1rem; padding: 0;">
+                                    <li style="margin-bottom: 0.25rem;"><strong>Mix characters:</strong> Uppercase, lowercase, numbers, & symbols</li>
+                                    <li style="margin-bottom: 0.25rem;"><strong>Keep it long:</strong> At least 8 characters</li>
+                                    <li style="margin-bottom: 0.25rem;"><strong>Avoid common words:</strong> No "password", "admin", etc.</li>
+                                    <li style="margin-bottom: 0.25rem;"><strong>No personal info:</strong> Avoid names, birthdays</li>
+                                    <li style="margin-bottom: 0.25rem;"><strong>Be unique:</strong> Don't reuse passwords</li>
+                                    <li style="margin-bottom: 0.25rem;"><strong>Use passphrases:</strong> E.g., BlueTiger!RunsFast92</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; margin-top: 1rem;">Login</button>
+                        <button type="button" class="btn btn-outline" onclick="app.showLoginForm(null)" style="width: 100%; padding: 1rem; margin-top: 0.5rem;">Back</button>
+                    </form>
+                `;
+            } else if (app.loginFormState === 'admin') {
+                formContent = `
+                    <p class="text-muted" style="margin-bottom: 2rem;">Administrator Login</p>
+                    <form onsubmit="app.submitLogin(event, 'admin')" style="width: 100%;">
+                        <div class="form-group">
+                            <label>Department Handling</label>
+                            <select id="login-dept" class="form-input" required style="width: 100%; cursor: pointer;">
+                                <option value="" disabled selected>Select Department</option>
+                                <option value="Computer Science" style="background: #18181b;">Computer Science</option>
+                                <option value="Information Science" style="background: #18181b;">Information Science</option>
+                                <option value="Mechanical" style="background: #18181b;">Mechanical</option>
+                                <option value="Civil" style="background: #18181b;">Civil</option>
+                                <option value="Electronics" style="background: #18181b;">Electronics</option>
+                                <option value="Cybersecurity" style="background: #18181b;">Cybersecurity</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Unique Access Code</label>
+                            <input type="password" id="login-code" class="form-input" required placeholder="Enter unique code">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; margin-top: 1rem;">Login</button>
+                        <button type="button" class="btn btn-outline" onclick="app.showLoginForm(null)" style="width: 100%; padding: 1rem; margin-top: 0.5rem;">Back</button>
+                    </form>
+                `;
+            } else {
+                formContent = `
+                    <p class="text-muted" style="margin-bottom: 2rem;">Sign in to your account</p>
+                    <div class="flex-col gap-4" style="width: 100%;">
+                        <button class="btn btn-primary" onclick="app.showLoginForm('student')" style="width: 100%; padding: 1rem; font-size: 1.1rem;">
+                            <i class="ri-user-smile-line"></i> Login as Student
+                        </button>
+                        <button class="btn btn-outline" onclick="app.showLoginForm('admin')" style="width: 100%; padding: 1rem; font-size: 1.1rem;">
+                            <i class="ri-admin-line"></i> Login as Admin
+                        </button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="page-container" style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+                    <div class="glass-card" style="width: 100%; max-width: 400px; text-align: center; padding: 3rem 2rem; display: flex; flex-direction: column; align-items: center;">
+                        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Day<span class="text-accent">Zer0</span></h1>
+                        ${formContent}
+                    </div>
+                </div>
+            `;
+        },
+

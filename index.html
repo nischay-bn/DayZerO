@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" style="scroll-behavior: smooth;">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DayZer0 Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body class="dark-theme">
+    <!-- Navbar -->
+    <nav class="navbar" id="main-nav" style="display: none;">
+        <div class="nav-container">
+            <div class="logo" onclick="app.navigate('home')">
+                <span class="logo-text">Day<span class="accent">Zer0</span></span>
+            </div>
+
+            <div class="nav-links">
+                <a href="#" onclick="app.navigate('home')" class="nav-link active" data-path="home">Home</a>
+
+                <a href="#" onclick="app.navigate('tasks')" class="nav-link" data-path="tasks" id="nav-tasks">Tasks</a>
+
+                <a href="#" onclick="app.navigate('innovation')" class="nav-link" data-path="innovation" id="nav-innovation">Innovation</a>
+                <a href="#" onclick="app.navigate('events')" class="nav-link" data-path="events" id="nav-events">Events</a>
+                <a href="#" onclick="app.navigate('employment')" class="nav-link" data-path="employment" id="nav-employment">Seek Employment</a>
+            </div>
+
+            <div class="nav-actions">
+                <div class="role-badge" id="current-role-badge">Student</div>
+
+                <!-- Notifications Dropdown -->
+                <div class="dropdown notifications-dropdown" style="margin-right: 1rem;">
+                    <div class="nav-link" onclick="app.toggleNotifications(event)"
+                        style="position: relative; cursor: pointer; padding: 0.5rem;">
+                        <i class="ri-notification-3-line" style="font-size: 1.25rem;"></i>
+                        <span id="notif-badge"
+                            style="display: none; position: absolute; top: 2px; right: 2px; background: #ef4444; width: 8px; height: 8px; border-radius: 50%;"></span>
+                    </div>
+                    <div id="notifications-menu" class="dropdown-menu profile-menu"
+                        style="width: 300px; max-height: 400px; overflow-y: auto; right: -50px; display: none;">
+                        <div class="menu-header">
+                            <span>Notifications</span>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <div id="notifications-list" style="padding: 0.5rem;">
+                            <p class="text-muted" style="text-align: center; font-size: 0.85rem;">No notifications</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Dropdown -->
+                <div class="dropdown profile-dropdown">
+                    <div class="avatar-circle">
+                        <img src="https://ui-avatars.com/api/?name=Student+User&background=6366f1&color=fff"
+                            alt="Profile" id="profile-img">
+                    </div>
+                    <div class="dropdown-menu profile-menu">
+                        <div class="menu-header">
+                            <span id="profile-name">Student User</span>
+                            <small id="profile-role">Student Account</small>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <a href="#" onclick="app.navigate('profile')"><i class="ri-user-line"></i> Edit Profile</a>
+                        <div class="menu-divider"></div>
+                        <a href="#" onclick="app.logout()" class="text-danger"><i class="ri-logout-box-line"></i>
+                            Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main id="app-content" class="main-content">
+        <!-- Views will be injected here via JavaScript -->
+    </main>
+
+    <!-- Pitch Idea Modal -->
+    <div id="pitch-modal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; padding: 1rem; overflow-y: auto;">
+        <div class="glass-card" style="width: 100%; max-width: 600px; padding: 2rem; position: relative;">
+            <button onclick="document.getElementById('pitch-modal').style.display='none'"
+                style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            <h2 style="font-size: 2rem; margin-bottom: 0.5rem; text-align: center;">Pitch an Idea</h2>
+            <p class="text-muted" style="margin-bottom: 2rem; text-align: center;">Submit your innovative project idea
+                details.</p>
+
+            <form onsubmit="app.submitPitch(event)" style="width: 100%;">
+                <div class="form-group">
+                    <label>Project Title</label>
+                    <input type="text" name="title" class="form-input" required placeholder="e.g. EcoTrack AI">
+                </div>
+                <div class="form-group">
+                    <label>Description (Technical & Non-technical details)</label>
+                    <textarea name="description" class="form-input" required
+                        placeholder="Describe your idea, tech stack, and what you are looking for..."
+                        style="min-height: 120px; resize: vertical;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Contact Email</label>
+                    <input type="email" name="email" class="form-input" required placeholder="your.email@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Pitch Document (PDF only)</label>
+                    <input type="file" name="pdfFile" accept="application/pdf" class="form-input" required
+                        style="padding: 0.75rem;">
+                    <small class="text-muted" style="display: block; margin-top: 0.5rem;">Upload a detailed PDF
+                        containing architecture, business model, etc.</small>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; margin-top: 1rem;"><i
+                        class="ri-upload-cloud-2-line"></i> Submit Pitch</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>
